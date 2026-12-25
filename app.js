@@ -136,8 +136,8 @@ function copticSection(d,L){
   return `<div class="copsec"${E?'':' dir="rtl" lang="ar"'}>`+det('coptic',u.coptic,b)+'</div>';
 }
 function srcLine(L){return L==='ar'
-  ?'المصادر: القطمارس القبطي الأرثوذكسي (الترجمة العربية فاندايك كما تقرأ في الكنيسة؛ الإنجليزية NKJV)، والسنكسار القبطي (النص العربي وترجمته الإنجليزية المنشورة)، عبر katameros.app. الشرح والتعليم والعبرة من إعداد هذا التقويم.'
-  :'Sources: the Coptic Orthodox Katameros (Arabic Van Dyck as read in church; English NKJV) and the Coptic Synaxarium (Arabic text and its published English translation), via katameros.app. Commentary, teaching and lessons are written for this calendar.'}
+  ?'المصادر: القطمارس القبطي الأرثوذكسي (الترجمة العربية فاندايك كما تقرأ في الكنيسة؛ الإنجليزية: World English Bible (ملك عام))، والسنكسار القبطي (النص العربي وترجمته الإنجليزية المنشورة)، عبر katameros.app. الشرح والتعليم والعبرة من إعداد هذا التقويم.'
+  :'Sources: the Coptic Orthodox Katameros (Arabic Van Dyck as read in church; English World English Bible, Public Domain) and the Coptic Synaxarium (Arabic text and its published English translation), via katameros.app. Commentary, teaching and lessons are written for this calendar.'}
 /* ---------- day icon (Wikimedia Commons, credited under the image) ---------- */
 function iconBlock(ic,iso){
   const e=ic&&ic.days&&ic.days[iso], I=e&&ic.icons[e.i]; if(!I) return '';
@@ -1011,7 +1011,7 @@ function init(){
     if(mm){ const t=view==='day'?cur.slice(0,7):mm; if(bibleOpen||prayersOpen||view!=='month'||mvYM!==t) showMonth(t,{noHash:t===mm}); return }
     if(valid(h)){ if(view!=='day'||prayersOpen||bibleOpen||h!==cur) show(h); return }
     if(!h) showMonth(cur.slice(0,7),{noHash:true}) });
-  $('#foot').innerHTML='<p class="copy" dir="ltr">Copyright © 2026 ZB</p><p>'+mix('Sources: Coptic Orthodox Katameros and Synaxarium (Arabic Van Dyck text as read in the Coptic Church, English NKJV; Arabic Synaxarium and its published English translation) via katameros.app · Agpeya: St-Takla.org (English, العربية) and the trilingual Book of Agpeya, St Bishoy Coptic Orthodox Church, Toronto (ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ) · day icons from Wikimedia Commons (public domain / free licences, credited under each icon). Works offline. No tracking.')+'</p>';
+  $('#foot').innerHTML='<p class="copy" dir="ltr">Copyright © 2026 ZB</p><p>'+mix('Sources: Coptic Orthodox Katameros and Synaxarium (Arabic Van Dyck text as read in the Coptic Church, English World English Bible, Public Domain; Arabic Synaxarium and its published English translation) via katameros.app · Agpeya: St-Takla.org (English, العربية) and the trilingual Book of Agpeya, St Bishoy Coptic Orthodox Church, Toronto (ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ) · day icons from Wikimedia Commons (public domain / free licences, credited under each icon). Works offline. No tracking.')+'</p>';
   // On launch the app opens on the current month; deep links (#YYYY-MM-DD, #YYYY-MM, #prayers, #bible, #bible-ar, #bible-cop) still work.
   let h=location.hash.slice(1); if(!valid(h)&&!h){ const q=shareQueryDate(); if(q) h=q } cur=todayInRange(); updateNav();
   if(valid(h)) show(h); else { showMonth(vmonth(h)||cur.slice(0,7)); if(h==='prayers') openPrayers(false); else if(BIBLE_HASH[h]) openBible(BIBLE_HASH[h],false) }
