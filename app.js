@@ -104,14 +104,20 @@ function section(L,d){
   d.items.forEach((it,i)=>{const a=it.ar||it.en, e=it.en||it.ar; h+=`<li class="${it.red?'redb':''}"${k('it'+i)}>${E?esc(e)+(it.ar?` — <bdi class="ar" dir="rtl" lang="ar">${esc(it.ar)}</bdi>`:''):esc(a)}</li>`});
   h+='</ul>';
   let rb='';
+  const hasRC=d.readings.some(r=>E?r.com_en:r.com_ar);
   d.readings.forEach((r,i)=>{
     rb+=`<div class="reading"><h3${k('r'+i+'h')}>${tx(E?r.h_en:r.h_ar)}</h3>`;
     const t=E?r.en:r.ar;
     rb+=t?`<p class="text"${k('r'+i+'t')}>${esc(t)}</p>`:`<p class="note miss"${k('r'+i+'t')}>${esc(u.miss)}</p>`;
+    const rc=E?r.com_en:r.com_ar, rt=E?r.take_en:r.take_ar;
+    if(rc){
+      const cb=rc.split('\n\n').map((p,j)=>`<p class="text com"${k('r'+i+'c'+j)}>${tx(p)}</p>`).join('')+(rt?`<h4 class="takeh">${esc(E?'What this means for me today':'ماذا يعني هذا لي اليوم')}</h4><p class="text take"${k('r'+i+'y')}><strong>${esc(rt)}</strong></p>`:'');
+      rb+=det('commentary',u.commentary,cb);
+    }
     rb+='</div>';
   });
   h+=det('readings',u.readings+` <span class="small">(${d.readings.length})</span>`,rb);
-  if(E?d.com_en:d.com_ar) h+=det('commentary',u.commentary,(E?d.com_en:d.com_ar).split('\n\n').map((p,j)=>`<p class="text"${k('com'+j)}>${tx(p)}</p>`).join('')+((E?d.take_en:d.take_ar)?`<h4 class="takeh">${esc((E?'What this means for me today':'ماذا يعني هذا لي اليوم'))}</h4><p class="text take"${k('take')}><strong>${esc(E?d.take_en:d.take_ar)}</strong></p>`:''));
+  if(!hasRC&&(E?d.com_en:d.com_ar)) h+=det('commentary',u.commentary,(E?d.com_en:d.com_ar).split('\n\n').map((p,j)=>`<p class="text"${k('com'+j)}>${tx(p)}</p>`).join('')+((E?d.take_en:d.take_ar)?`<h4 class="takeh">${esc((E?'What this means for me today':'ماذا يعني هذا لي اليوم'))}</h4><p class="text take"${k('take')}><strong>${esc(E?d.take_en:d.take_ar)}</strong></p>`:''));
   if(d.notes&&d.notes.length&&(E?d.notes[0].en:d.notes[0].ar)) h+=det('notes',u.notes,`<ol class="notes">${d.notes.map((n,j)=>`<li${k('n'+j)}>${tx(E?n.en:n.ar)}</li>`).join('')}</ol>`);
   if(d.saints.length){
     let sb='';
@@ -668,15 +674,17 @@ const TTS=(function(){
       d.saints.forEach((s,i)=>{ add('s'+i+'n',(E?s.name_en:s.name_ar)+'.');
         s.parts.forEach((p,j)=>{const t=E?p.en:p.ar; if(t) add('s'+i+'p'+j,((E?p.lab_en:p.lab_ar)?(E?p.lab_en+'. ':p.lab_ar+': '):'')+t)})})};
     const head=()=>{ add('hd',(E?d.head_en:d.head_ar)+'.'); add('cd',(E?d.cop_en:d.cop_ar).replace(/\.?$/,'.')); if(d.star) add('star',E?d.feast_en:d.feast_ar); if(E?d.season_en:d.season_ar) add('week',E?d.season_en:d.season_ar) };
-    const rd=(withText)=>d.readings.forEach((r,i)=>{ add('r'+i+'h',heading(E?r.h_en:r.h_ar,E)); if(withText&&(E?r.en:r.ar)) add('r'+i+'t',E?r.en:r.ar) });
+    const hasRC=d.readings.some(r=>E?r.com_en:r.com_ar);
+    const rcom=(r,i)=>{ const c=E?r.com_en:r.com_ar; if(c) c.split('\n\n').forEach((p,j)=>add('r'+i+'c'+j,(j?'':u.commentary+(E?'. ':': '))+p)); const tk=E?r.take_en:r.take_ar; if(tk) add('r'+i+'y',(E?'What this means for me today':'ماذا يعني هذا لي اليوم')+(E?'. ':': ')+tk) };
+    const rd=(withText,withCom)=>d.readings.forEach((r,i)=>{ add('r'+i+'h',heading(E?r.h_en:r.h_ar,E)); if(withText&&(E?r.en:r.ar)) add('r'+i+'t',E?r.en:r.ar); if(withCom) rcom(r,i) });
     const com=()=>{ const c=E?d.com_en:d.com_ar; if(c) c.split('\n\n').forEach((p,j)=>add('com'+j,(j?'':u.commentary+(E?'. ':': '))+p)); if(E?d.take_en:d.take_ar) add('take',(E?'What this means for me today':'ماذا يعني هذا لي اليوم')+(E?'. ':': ')+(E?d.take_en:d.take_ar)) };
     if(sc==='all'){
-      head(); saints(); rd(true); com();
+      head(); saints(); if(hasRC) rd(true,true); else { rd(true,false); com() }
       if(d.notes&&d.notes.length&&(E?d.notes[0].en:d.notes[0].ar)){ add('n0',u.notes+'.'); d.notes.forEach((n,j)=>add('n'+j,E?n.en:n.ar)) }
       lives();
     } else if(sc==='saints'){ head(); saints(); lives() }
-    else if(sc==='readings'){ head(); rd(true) }
-    else if(sc==='commentary'){ head(); rd(false); com() }
+    else if(sc==='readings'){ head(); rd(true,false) }
+    else if(sc==='commentary'){ head(); if(hasRC) rd(false,true); else { rd(false,false); com() } }
     return q;
   }
   function buildPrayers(d,sc,L){
